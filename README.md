@@ -81,6 +81,7 @@ Inside the app:
 | `◄` / `►` | Step one month (Reports shifts its whole window) |
 | `shift+◄` / `shift+►` | Step one year |
 | `t` | Return to the current month |
+| `y` | Cycle Reports comparison: off → yearly → quarterly (Reports only) |
 
 The picker accepts hledger-style period expressions:
 
@@ -135,6 +136,29 @@ year follows each December; rules that change over time (`~ monthly from
 2025-06`) apply per month exactly as hledger computes them, so year
 totals reflect each month's effective rule. Press `x` in the overview to
 export the full table — months and year totals — to CSV or PDF.
+
+### Comparing years in Reports
+
+Press `y` in Reports to cycle comparison mode: off → yearly → quarterly →
+off. Each year (or quarter) gets its own column plus trailing `Δ` (last
+minus first) and `Δ%` columns; a zero base shows `—` instead of a rate.
+Balance-sheet columns are end-of-year balances, income and cash-flow
+columns are flows. Exports mirror the on-screen columns, charts group by
+year, and drill-down from a year column opens that year's transactions
+(from a `Δ` column, the whole compared span).
+
+### Fiscal years
+
+Many users do not align with the calendar year. Set `fiscal_year_start`
+to the first month (1–12, default 1) and the app's Year-to-date windows
+run from that month: with `fiscal_year_start = 4`, YTD in June 2024 spans
+April→June, and February 2024 belongs to FY2023 (April 2023→March 2024,
+leap days included). Fiscal years are labelled by the year they start in.
+
+Note: `-p ytd` and `-p "this year"` on the command line keep hledger's
+calendar semantics — the setting only affects the app's own YTD paths
+(Reports window, budget year, presets). hledger itself has no fiscal-year
+flag, so the offset is applied app-side.
 
 ### Read-only mode
 
@@ -223,6 +247,7 @@ journal_file = "~/finance/all.journal"
 theme = "nord"
 # default_period = "last month"
 # read_only = true
+# fiscal_year_start = 4   # April; Year-to-date runs April→March
 
 # Reorder the tabs (any subset; missing tabs keep their default order)
 tab_order = ["summary", "accounts", "transactions", "budget", "recurring", "reports"]
