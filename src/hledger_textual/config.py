@@ -316,6 +316,75 @@ def delete_filter(name: str) -> None:
     _save_config_dict(data)
 
 
+def load_period_views() -> dict[str, str]:
+    """Return saved named period views from config.toml.
+
+    Reads the ``[period_views]`` section, where each key is a display name
+    and each value is an hledger period expression (``period_expr``; the
+    empty string means All time).
+
+    Returns:
+        A dict mapping view name → period expression.
+        Returns an empty dict when no ``[period_views]`` section exists.
+    """
+    config = _load_config_dict()
+    views = config.get("period_views", {})
+    if not isinstance(views, dict):
+        return {}
+    return {str(k): str(v) for k, v in views.items()}
+
+
+def save_period_view(name: str, expr: str) -> None:
+    """Save a named period view to config.toml.
+
+    Args:
+        name: Display name for the view.  Blank names are rejected.
+        expr: hledger period expression (``""`` for All time).
+    """
+    name = name.strip()
+    if not name:
+        return
+    data = _load_config_dict()
+    if not isinstance(data.get("period_views"), dict):
+        data["period_views"] = {}
+    data["period_views"][name] = str(expr)
+    _save_config_dict(data)
+
+
+def delete_period_view(name: str) -> None:
+    """Delete a named period view from config.toml.
+
+    Args:
+        name: The view name to remove.  No-op if the name does not exist.
+    """
+    data = _load_config_dict()
+    views = data.get("period_views", {})
+    if not isinstance(views, dict):
+        return
+    views.pop(name, None)
+    data["period_views"] = views
+    _save_config_dict(data)
+
+
+def rename_period_view(old: str, new: str) -> None:
+    """Rename a saved period view, keeping its expression.
+
+    Args:
+        old: Current view name.  No-op if it does not exist.
+        new: New view name.  Blank names are rejected (old entry kept).
+    """
+    new = new.strip()
+    if not new:
+        return
+    data = _load_config_dict()
+    views = data.get("period_views", {})
+    if not isinstance(views, dict) or old not in views:
+        return
+    views[new] = views.pop(old)
+    data["period_views"] = views
+    _save_config_dict(data)
+
+
 def load_accounts_view() -> str:
     """Return the saved accounts view mode, or ``"flat"`` if not set.
 
@@ -407,6 +476,27 @@ def load_read_only() -> bool:
     return val is True
 
 
+def load_fiscal_year_start() -> int:
+    """Return the configured first month of the fiscal year (issue #279).
+
+    Reads the ``fiscal_year_start`` key from config.toml, e.g.::
+
+        fiscal_year_start = 4
+
+    Returns:
+        The start month 1–12.  Defaults to 1 (calendar year) when absent
+        or invalid.
+    """
+    val = _load_config_dict().get("fiscal_year_start", 1)
+    if isinstance(val, bool):
+        return 1
+    try:
+        month = int(val)
+    except (TypeError, ValueError):
+        return 1
+    return month if 1 <= month <= 12 else 1
+
+
 def load_default_period() -> str | None:
     """Return the configured startup period, or ``None`` when not set.
 
@@ -425,6 +515,27 @@ def load_default_period() -> str | None:
     if not isinstance(val, str) or not val.strip():
         return None
     return val.strip()
+
+
+def load_all_time_threshold() -> int:
+    """Return the transaction count above which all-time warns (issue #280).
+
+    Reads the ``all_time_threshold`` key from config.toml, e.g.::
+
+        all_time_threshold = 20000
+
+    Returns:
+        The threshold count.  Defaults to 20000 when absent or invalid
+        (non-integers, booleans and values below 1 fall back).
+    """
+    val = _load_config_dict().get("all_time_threshold", 20000)
+    if isinstance(val, bool):
+        return 20000
+    try:
+        threshold = int(val)
+    except (TypeError, ValueError):
+        return 20000
+    return threshold if threshold >= 1 else 20000
 
 
 def load_auto_generate_recurring() -> bool:

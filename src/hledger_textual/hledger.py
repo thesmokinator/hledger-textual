@@ -1008,7 +1008,9 @@ def load_multi_period_budget_report(
         col = col.strip().strip('"')
         if i == 0:
             continue
-        if col.endswith(" budget"):
+        # hledger emits the budget column either as "YYYY-MM budget" or as
+        # a bare "budget" right after its period (1.52 shape).
+        if col == "budget" or col.endswith(" budget"):
             budget_indices.append(i)
         else:
             periods.append(col)
@@ -1886,6 +1888,7 @@ def load_investment_report(
     commodity: str | None = None,
     cache: HledgerCache | None = None,
     query: str | None = None,
+    interval: Literal["month", "quarter", "year"] = "month",
 ) -> ReportData:
     """Load a multi-period investment balance report from hledger.
 
@@ -1912,13 +1915,15 @@ def load_investment_report(
         period_end,
         commodity,
         query,
+        interval,
     )
     if cache is not None:
         cached = cache.get(cache_key, file=file)
         if cached is not None:
             return cached
 
-    args = ["bal", "assets:investments", "-M", "-O", "csv", "--flat"]
+    interval_flag = {"month": "-M", "quarter": "-Q", "year": "-Y"}[interval]
+    args = ["bal", "assets:investments", interval_flag, "-O", "csv", "--flat"]
     if commodity:
         args.extend(["-X", commodity])
     if period_begin:
@@ -2012,6 +2017,7 @@ def load_report(
     cache: HledgerCache | None = None,
     mode: Literal["tree", "flat"] = "flat",
     query: str | None = None,
+    interval: Literal["month", "quarter", "year"] = "month",
 ) -> ReportData:
     """Load a multi-period financial report from hledger.
 
@@ -2035,13 +2041,14 @@ def load_report(
     Raises:
         HledgerError: If hledger fails or is not found.
     """
-    cache_key = ("load_report", str(file), report_type, period_begin, period_end, commodity, sort_amount, mode, query)
+    cache_key = ("load_report", str(file), report_type, period_begin, period_end, commodity, sort_amount, mode, interval, query)
     if cache is not None:
         cached = cache.get(cache_key, file=file)
         if cached is not None:
             return cached
 
-    args = [report_type, "-M", "-O", "csv", "--no-elide", f"--{mode}"]
+    interval_flag = {"month": "-M", "quarter": "-Q", "year": "-Y"}[interval]
+    args = [report_type, interval_flag, "-O", "csv", "--no-elide", f"--{mode}"]
     if sort_amount:
         args.append("--sort-amount")
     if commodity:

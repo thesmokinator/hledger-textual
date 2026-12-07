@@ -26,7 +26,7 @@ Built with [Textual](https://textual.textualize.io) and Python.
 - 📊 **Reports** — monthly, quarterly and yearly income statements, balance sheets, cash flow, charts, and saved custom reports
 - 🏦 **Accounts** — hierarchical or flat balances, search, and full transaction drill-down
 - ✍️ **Transactions** — add, edit, delete, clone, move, filter, and export, with recurring rules and a calendar
-- 💰 **Budgets** — monthly rules with actuals, remaining, percentage used, and a multi-month overview
+- 💰 **Budgets** — monthly rules with actuals, remaining, percentage used, and a multi-month overview (3–36 months, per-year totals, CSV export)
 - 📈 **Investments** — positions, cost basis, market value, and unrealised P/L for ETFs and securities
 - 📥 **Imports** — CSV wizard with separator/header detection and reusable rules
 - 🔄 **Sync** — git or rclone sync for your journal
@@ -78,9 +78,19 @@ Inside the app:
 | Key | Effect |
 | --- | --- |
 | `g` | Open the "go to period" picker (Transactions, Summary, Reports, Budget) |
+| `p` | Open the period presets menu (also in the command palette) |
+| `P` | Save the current period as a named view |
 | `◄` / `►` | Step one month (Reports shifts its whole window) |
 | `shift+◄` / `shift+►` | Step one year |
 | `t` | Return to the current month |
+| `y` | Cycle Reports comparison: off → yearly → quarterly (Reports only) |
+
+Presets apply to every pane through the shared period selection:
+This month, Last month, This year, Last year, Last 12 months,
+Year to date, All time. Named views ("FY2024", "Q3 2025") persist in
+`~/.config/hledger-textual/config.toml` under `[period_views]`, can be
+renamed (`r`) or deleted (`d`) from the presets menu, and accept any
+period expression the picker understands.
 
 The picker accepts hledger-style period expressions:
 
@@ -154,6 +164,38 @@ Not covered: Recurring shows generation rules rather than transactions,
 and investment holdings stay whole (the query filters transaction flows,
 not point-in-time positions).
 
+### Multi-year budget overview
+
+The Budget overview (`o` in the Budget pane) compares actuals against
+your `~ monthly` rules across 3–36 months. A total column per calendar
+year follows each December; rules that change over time (`~ monthly from
+2025-06`) apply per month exactly as hledger computes them, so year
+totals reflect each month's effective rule. Press `x` in the overview to
+export the full table — months and year totals — to CSV or PDF.
+
+### Comparing years in Reports
+
+Press `y` in Reports to cycle comparison mode: off → yearly → quarterly →
+off. Each year (or quarter) gets its own column plus trailing `Δ` (last
+minus first) and `Δ%` columns; a zero base shows `—` instead of a rate.
+Balance-sheet columns are end-of-year balances, income and cash-flow
+columns are flows. Exports mirror the on-screen columns, charts group by
+year, and drill-down from a year column opens that year's transactions
+(from a `Δ` column, the whole compared span).
+
+### Fiscal years
+
+Many users do not align with the calendar year. Set `fiscal_year_start`
+to the first month (1–12, default 1) and the app's Year-to-date windows
+run from that month: with `fiscal_year_start = 4`, YTD in June 2024 spans
+April→June, and February 2024 belongs to FY2023 (April 2023→March 2024,
+leap days included). Fiscal years are labelled by the year they start in.
+
+Note: `-p ytd` and `-p "this year"` on the command line keep hledger's
+calendar semantics — the setting only affects the app's own YTD paths
+(Reports window, budget year, presets). hledger itself has no fiscal-year
+flag, so the offset is applied app-side.
+
 ### Read-only mode
 
 Open the journal for viewing only — every write path is disabled:
@@ -204,7 +246,7 @@ stays a plain-text file you own — there is no database.
 | CSV rules files (e.g. `bank.csv.rules` next to the CSV) | Mapping rules for CSV import | Saved from the import wizard | The full rules content is visible and validated (hledger dry-run) before saving | `--read-only` |
 | Export directory (configurable) | CSV / PDF exports of table data | On an explicit export action, after choosing file and format | The export modal asks for directory and filename | Not applicable |
 | Disk cache (system cache dir) | hledger output keyed by journal signature, including market prices — prices live there, never in your journal | Automatic, on first load of each query | None (transparent cache) | Delete the cache directory; it is rebuilt on demand |
-| Config file (`~/.config/hledger-textual/config.toml`) | Theme, default commodity/period, tab order, saved filters, the "Don't ask again" choice | When you change a preference in the app (e.g. checking "Don't ask again") | None (it is your own preference change) | Edit the file manually |
+| Config file (`~/.config/hledger-textual/config.toml`) | Theme, default commodity/period, tab order, saved filters, saved period views, the "Don't ask again" choice | When you change a preference in the app (e.g. checking "Don't ask again") | None (it is your own preference change) | Edit the file manually |
 
 The app never writes on launch, never keeps a database, and only touches
 transactions from actions you perform in the UI. Every journal write is
@@ -223,6 +265,23 @@ Indicative timings on an Apple M4 (10 cores), macOS, Python 3.12, Textual 8.2.8,
 | Full Summary | 1.1 s | 4.2 s | 8.5 s |
 | All tabs preloaded | 1.6 s | 6.8 s | 14.3 s |
 | Restart with warm cache | 0.2 s | 0.2 s | 0.3 s |
+| All-time first paint (cold) | 0.6 s | 0.7 s | 0.6 s |
+| All-time full fill (cold) | 6.7 s | 31.7 s | 57.8 s |
+| All-time full fill (warm cache) | 4.0 s | 7.6 s | 14.7 s |
+
+The all-time Transactions view (`all` period) loads one year at a time,
+newest first, so the first screen paints as soon as the newest year is in
+— full fills stay responsive because rows are appended, never rebuilt.
+Above `all_time_threshold` transactions (default 20000, configurable) the
+app offers single years instead of loading everything, and the 245 MB
+full-journal JSON of a 100k journal is never held in memory twice (per-year
+queries) nor cached on disk (only year-sized outputs up to 32 MB are).
+Reproduce the all-time rows with:
+
+```bash
+uv run python scripts/benchmark_perf.py --transactions 100000 --all-time
+uv run python scripts/benchmark_perf.py --transactions 100000 --all-time --disk-cache
+```
 
 Timings depend on hardware, disk, and journal shape. Reproduce them with:
 
@@ -241,6 +300,7 @@ journal_file = "~/finance/all.journal"
 theme = "nord"
 # default_period = "last month"
 # read_only = true
+# fiscal_year_start = 4   # April; Year-to-date runs April→March
 
 # Reorder the tabs (any subset; missing tabs keep their default order)
 tab_order = ["summary", "accounts", "transactions", "budget", "recurring", "reports"]
