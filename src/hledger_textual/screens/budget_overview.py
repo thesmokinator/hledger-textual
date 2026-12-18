@@ -63,8 +63,8 @@ class BudgetOverviewScreen(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         """Create the screen layout."""
-        with Vertical(id="budget-overview-dialog"):
-            yield Label("Budget Overview", id="budget-overview-title")
+        with Vertical(id="budget-overview-dialog", classes="dialog"):
+            yield Label("Budget Overview", id="budget-overview-title", classes="dialog-title")
             yield Select(
                 BUDGET_OVERVIEW_PERIOD_OPTIONS,
                 value=3,

@@ -93,8 +93,8 @@ class RecurringFormScreen(
             initial_period = r.period_expr if r else "monthly"
             initial_custom = ""
 
-        with Vertical(id="form-dialog"):
-            yield Static(title, id="form-title")
+        with Vertical(id="form-dialog", classes="dialog"):
+            yield Static(title, id="form-title", classes="dialog-title")
 
             with VerticalScroll(id="form-scroll"):
                 yield FormField(

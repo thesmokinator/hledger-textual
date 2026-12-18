@@ -84,8 +84,8 @@ class DirectiveConfirmModal(ModalScreen[tuple[bool, bool] | None]):
 
     def compose(self) -> ComposeResult:
         """Render the preview dialog."""
-        with Vertical(id="directive-confirm-dialog"):
-            yield Static("Confirm journal changes", id="directive-confirm-title")
+        with Vertical(id="directive-confirm-dialog", classes="dialog"):
+            yield Static("Confirm journal changes", id="directive-confirm-title", classes="dialog-title")
             yield Static(self._reason, id="directive-confirm-reason")
             yield Static(self._diff_text(), id="directive-confirm-diff")
             yield Checkbox("Don't ask again", id="directive-confirm-dont-ask")

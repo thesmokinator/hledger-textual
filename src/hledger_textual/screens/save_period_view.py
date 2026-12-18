@@ -37,8 +37,8 @@ class SavePeriodViewModal(ModalScreen[str | None]):
 
     def compose(self) -> ComposeResult:
         """Render the save dialog."""
-        with Vertical(id="save-period-view-dialog"):
-            yield Static("Save Period View", id="save-period-view-title")
+        with Vertical(id="save-period-view-dialog", classes="dialog"):
+            yield Static("Save Period View", id="save-period-view-title", classes="dialog-title")
             yield Static(
                 f"Period: {self._current_expr or 'All time'}",
                 id="save-period-view-expr",

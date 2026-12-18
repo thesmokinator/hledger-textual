@@ -64,8 +64,8 @@ class ConfirmModalBase(ModalScreen[T | None], Generic[T]):
 
     def compose(self) -> ComposeResult:
         p = self._prefix
-        with Vertical(id=f"{p}-dialog"):
-            yield Label(self._title, id=f"{p}-title")
+        with Vertical(id=f"{p}-dialog", classes="dialog"):
+            yield Label(self._title, id=f"{p}-title", classes="dialog-title")
             yield Label(self._summary, id=f"{p}-summary")
             with Horizontal(id=f"{p}-buttons"):
                 yield Button(self._cancel_label, variant="default", id=f"btn-{p}-cancel")

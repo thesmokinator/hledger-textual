@@ -39,8 +39,8 @@ class RulesManagerModal(ModalScreen[tuple[str, CsvRulesFile | None] | None]):
 
     def compose(self) -> ComposeResult:
         """Create the modal layout."""
-        with Vertical(id="rules-manager-dialog"):
-            yield Label("CSV Import Rules", id="rules-manager-title")
+        with Vertical(id="rules-manager-dialog", classes="dialog"):
+            yield Label("CSV Import Rules", id="rules-manager-title", classes="dialog-title")
             yield DataTable(id="rules-manager-table")
             yield Static("", id="rules-manager-empty")
             with Horizontal(id="rules-manager-buttons"):

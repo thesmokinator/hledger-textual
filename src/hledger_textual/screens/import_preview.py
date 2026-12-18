@@ -46,8 +46,8 @@ class ImportPreviewScreen(ModalScreen[list[Transaction] | None | str]):
                 f"{'s' if self.duplicates_count != 1 else ''} excluded)"
             )
 
-        with Vertical(id="import-preview-dialog"):
-            yield Label("Import Preview", id="import-preview-title")
+        with Vertical(id="import-preview-dialog", classes="dialog"):
+            yield Label("Import Preview", id="import-preview-title", classes="dialog-title")
             yield Static(summary, id="import-preview-summary")
             yield DataTable(id="import-preview-table")
             with Horizontal(id="import-preview-buttons"):
