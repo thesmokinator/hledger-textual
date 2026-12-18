@@ -9,8 +9,10 @@ from hledger_textual.hledger import _parse_report_csv
 from hledger_textual.models import ReportData
 from hledger_textual.widgets.report_chart import (
     ReportChart,
+    chart_colors,
     extract_chart_data,
     parse_report_amount,
+    theme_plot_color,
 )
 
 
@@ -219,3 +221,42 @@ class TestReportChartWidget:
             chart = app.query_one(ReportChart)
             chart.replot({}, "is")
             await pilot.pause()
+
+
+# ------------------------------------------------------------------
+# TestThemeColors — chart palette follows the active theme
+# ------------------------------------------------------------------
+
+
+class TestThemeColors:
+    """Tests for the theme-aware chart palette (issue #311)."""
+
+    def test_theme_plot_color_converts_hex_to_rgb(self):
+        """A hex theme color becomes the RGB tuple plotext accepts."""
+        assert theme_plot_color("#F5C2E7") == (245, 194, 231)
+
+    def test_chart_colors_map_semantic_theme_colors(self):
+        """Income/expenses/balance map to success/error/accent."""
+        theme = App().get_theme("catppuccin-mocha")
+        colors = chart_colors(theme)
+
+        assert colors["income"] == theme_plot_color(theme.success)
+        assert colors["expenses"] == theme_plot_color(theme.error)
+        assert colors["balance"] == theme_plot_color(theme.accent)
+
+    async def test_chart_colors_follow_active_theme(self):
+        """Switching the app theme changes the palette the chart uses."""
+        app = _ChartApp()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            chart = app.query_one(ReportChart)
+
+            palettes = []
+            for name in ("catppuccin-mocha", "nord"):
+                app.theme = name
+                await pilot.pause()
+                theme = app.get_theme(name)
+                assert chart.colors() == chart_colors(theme)
+                palettes.append(chart.colors())
+
+            assert palettes[0] != palettes[1]

@@ -2,10 +2,52 @@
 
 from __future__ import annotations
 
+from textual.color import Color
+from textual.theme import Theme
 from textual_plotext import PlotextPlot
 
 from hledger_textual.hledger import _parse_budget_amount
 from hledger_textual.models import ReportData
+
+
+#: Palette used when the active theme cannot be resolved (e.g. an
+#: unregistered theme name).  Plotext accepts RGB tuples, so theme colors
+#: are passed through exactly instead of being approximated by names.
+_FALLBACK_COLORS: dict[str, tuple[int, int, int]] = {
+    "income": (0, 128, 0),
+    "expenses": (220, 20, 60),
+    "balance": (30, 90, 200),
+}
+
+
+def theme_plot_color(hex_color: str) -> tuple[int, int, int]:
+    """Convert a theme color to the RGB tuple plotext accepts.
+
+    Args:
+        hex_color: A color string understood by Textual (e.g. ``"#F5C2E7"``).
+
+    Returns:
+        The ``(r, g, b)`` components.
+    """
+    color = Color.parse(hex_color)
+    return (color.r, color.g, color.b)
+
+
+def chart_colors(theme: Theme) -> dict[str, tuple[int, int, int]]:
+    """Map a Textual theme onto the chart palette.
+
+    Args:
+        theme: The active Textual theme.
+
+    Returns:
+        RGB colors for ``income`` (success), ``expenses`` (error) and
+        ``balance`` (accent).
+    """
+    return {
+        "income": theme_plot_color(theme.success),
+        "expenses": theme_plot_color(theme.error),
+        "balance": theme_plot_color(theme.accent),
+    }
 
 
 def parse_report_amount(s: str) -> float:
@@ -115,6 +157,18 @@ def extract_chart_data(data: ReportData, report_type: str) -> dict:
 class ReportChart(PlotextPlot):
     """Chart widget that renders bar charts for financial reports."""
 
+    def colors(self) -> dict[str, tuple[int, int, int]]:
+        """Return the chart palette derived from the active app theme.
+
+        Falls back to a fixed palette if the active theme name is not
+        registered with the app.
+        """
+        try:
+            theme = self.app.get_theme(self.app.theme)
+        except KeyError:
+            return dict(_FALLBACK_COLORS)
+        return chart_colors(theme)
+
     def replot(self, chart_data: dict, report_type: str) -> None:
         """Clear and redraw the chart with new data.
 
@@ -130,6 +184,7 @@ class ReportChart(PlotextPlot):
             return
 
         labels = chart_data["labels"]
+        colors = self.colors()
 
         if report_type == "is":
             income = chart_data.get("income", [])
@@ -138,19 +193,21 @@ class ReportChart(PlotextPlot):
                 labels,
                 [income, expenses],
                 labels=["Income", "Expenses"],
-                color=["green", "red"],
+                color=[colors["income"], colors["expenses"]],
             )
             plt.title("Income vs Expenses")
 
         elif report_type == "bs":
             totals = chart_data.get("totals", [])
-            plt.bar(labels, totals, color="blue")
+            plt.bar(labels, totals, color=colors["balance"])
             plt.title("Total Balance")
 
         elif report_type == "cf":
             net = chart_data.get("net", [])
-            colors = ["green" if v >= 0 else "red" for v in net]
-            plt.bar(labels, net, color=colors)
+            bar_colors = [
+                colors["income"] if v >= 0 else colors["expenses"] for v in net
+            ]
+            plt.bar(labels, net, color=bar_colors)
             plt.title("Net Cash Flow")
 
         self.refresh()
