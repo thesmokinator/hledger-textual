@@ -110,13 +110,19 @@ def _resolve_saved_theme(saved_theme: str | None, available: Collection[str]) ->
         available: Names of the themes registered with the app.
 
     Returns:
-        A valid theme name, or None to keep Textual's default theme.
+        A valid theme name, or None when nothing valid was saved.
     """
     if not saved_theme:
         return None
     if saved_theme == "textual-ansi":
         return "ansi-dark" if "ansi-dark" in available else None
     return saved_theme if saved_theme in available else None
+
+
+#: Theme used on first run, when the config has no (valid) saved theme.
+#: Matches the palette of the demo GIF instead of leaving the look to
+#: Textual's library default.
+DEFAULT_THEME = "catppuccin-mocha"
 
 
 class _NavTab(Tab):
@@ -222,8 +228,8 @@ class HledgerTuiApp(App):
             self._sync_backend is not None, read_only
         )
         self._tab_order = resolve_tab_order(load_tab_order())
-        theme = _resolve_saved_theme(load_theme(), self.available_themes)
-        if theme:
+        theme = _resolve_saved_theme(load_theme(), self.available_themes) or DEFAULT_THEME
+        if theme in self.available_themes:
             self.theme = theme
         self.period_selection = initial_period or current_month_selection()
         self.active_query = initial_query or ""
