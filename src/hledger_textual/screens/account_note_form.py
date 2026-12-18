@@ -29,8 +29,8 @@ class AccountNoteModal(DirtyGuardMixin, FormScreenBase[str | None]):
 
     def compose(self) -> ComposeResult:
         """Create the modal layout."""
-        with Vertical(id="note-dialog"):
-            yield Label(f"Note for {self._account}", id="note-title")
+        with Vertical(id="note-dialog", classes="dialog"):
+            yield Label(f"Note for {self._account}", id="note-title", classes="dialog-title")
             yield TextArea(
                 self._current_note,
                 id="note-input",

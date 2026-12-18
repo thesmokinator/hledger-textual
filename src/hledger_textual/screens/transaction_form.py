@@ -162,8 +162,8 @@ class TransactionFormScreen(
         else:
             title = "New Transaction"
 
-        with Vertical(id="form-dialog"):
-            yield Static(title, id="form-title")
+        with Vertical(id="form-dialog", classes="dialog"):
+            yield Static(title, id="form-title", classes="dialog-title")
 
             with VerticalScroll(id="form-scroll"):
                 initial_status = (

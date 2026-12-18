@@ -26,8 +26,8 @@ class SavedFiltersModal(ModalScreen[str | None]):
 
     def compose(self) -> ComposeResult:
         """Render the browse dialog."""
-        with Vertical(id="saved-filters-dialog"):
-            yield Static("Saved Filters", id="saved-filters-title")
+        with Vertical(id="saved-filters-dialog", classes="dialog"):
+            yield Static("Saved Filters", id="saved-filters-title", classes="dialog-title")
             yield ClickSelectDataTable(id="saved-filters-table", show_cursor=True)
             yield Static(
                 "Enter: apply  ·  d: delete  ·  Escape: close",

@@ -89,7 +89,7 @@ class ImportWizardScreen(DirtyGuardMixin, ModalScreen[tuple[Path, Path] | None])
 
     def compose(self) -> ComposeResult:
         """Create the wizard layout with all 5 steps."""
-        with Vertical(id="import-wizard-dialog"):
+        with Vertical(id="import-wizard-dialog", classes="dialog"):
             yield Static("Import CSV - Step 1 of 5", id="wizard-step-indicator")
             yield PreviewStep(self.state)
             yield MappingStep(self.state)

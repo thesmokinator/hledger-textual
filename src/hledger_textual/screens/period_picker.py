@@ -49,8 +49,8 @@ class PeriodPickerModal(ModalScreen[PeriodSelection | None]):
         placeholder = (
             self._current.period_expr if self._current is not None else "2024-03"
         )
-        with Vertical(id="period-picker-dialog"):
-            yield Static("Go to period", id="period-picker-title")
+        with Vertical(id="period-picker-dialog", classes="dialog"):
+            yield Static("Go to period", id="period-picker-title", classes="dialog-title")
             yield Input(
                 placeholder=placeholder,
                 id="period-picker-input",

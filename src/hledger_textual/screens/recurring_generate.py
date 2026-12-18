@@ -38,8 +38,8 @@ class RecurringGenerateScreen(ModalScreen[bool]):
         total = self._total_count
         summary = f"{total} transaction{'s' if total != 1 else ''} to generate"
 
-        with Vertical(id="recurring-generate-dialog"):
-            yield Label("Generate Recurring Transactions", id="recurring-generate-title")
+        with Vertical(id="recurring-generate-dialog", classes="dialog"):
+            yield Label("Generate Recurring Transactions", id="recurring-generate-title", classes="dialog-title")
             yield Static(summary, id="recurring-generate-summary")
             yield DataTable(id="recurring-generate-table")
             with Horizontal(id="recurring-generate-buttons"):

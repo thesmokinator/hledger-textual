@@ -41,8 +41,8 @@ class DeleteConfirmBase(ModalScreen[bool]):
     def compose(self) -> ComposeResult:
         """Create the modal layout."""
         p = self._prefix
-        with Vertical(id=f"{p}-dialog"):
-            yield Label(self._title, id=f"{p}-title")
+        with Vertical(id=f"{p}-dialog", classes="dialog"):
+            yield Label(self._title, id=f"{p}-title", classes="dialog-title")
             yield Static(self._summary, id=f"{p}-summary")
             with Horizontal(id=f"{p}-buttons"):
                 yield Button("Cancel", variant="default", id=f"btn-{p}-cancel")

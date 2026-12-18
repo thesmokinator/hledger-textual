@@ -33,8 +33,8 @@ class SaveFilterModal(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         """Render the save dialog."""
-        with Vertical(id="save-filter-dialog"):
-            yield Static("Save Filter", id="save-filter-title")
+        with Vertical(id="save-filter-dialog", classes="dialog"):
+            yield Static("Save Filter", id="save-filter-title", classes="dialog-title")
             yield Static(
                 f"Query: {self._current_query}",
                 id="save-filter-query",

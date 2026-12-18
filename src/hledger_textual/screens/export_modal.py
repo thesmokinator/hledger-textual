@@ -36,8 +36,8 @@ class ExportModal(ModalScreen[tuple[str, str, str] | None]):
 
     def compose(self) -> ComposeResult:
         """Create the modal layout."""
-        with Vertical(id="export-dialog"):
-            yield Label("Export Data", id="export-title")
+        with Vertical(id="export-dialog", classes="dialog"):
+            yield Label("Export Data", id="export-title", classes="dialog-title")
             yield Label("Format:", id="export-format-label")
             with RadioSet(id="export-format"):
                 yield RadioButton("CSV", value=True, id="radio-csv")
