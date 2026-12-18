@@ -149,15 +149,15 @@ SummaryPane {
 }
 
 .income-value {
-    color: green;
+    color: $success;
 }
 
 .net-value.net-positive {
-    color: green;
+    color: $success;
 }
 
 .net-value.net-negative {
-    color: tomato;
+    color: $error;
 }
 
 .net-note {
