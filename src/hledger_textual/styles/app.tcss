@@ -34,7 +34,7 @@ ContentSwitcher {
     dock: top;
     height: 1;
     background: $accent;
-    color: $text;
+    color: $background;
     align: left middle;
 }
 
@@ -324,7 +324,7 @@ AccountTransactionsScreen PaneToolbar.visible {
     dock: top;
     height: 1;
     background: $accent;
-    color: $text;
+    color: $background;
     padding: 0 1;
 }
 
@@ -348,7 +348,7 @@ AccountTransactionsScreen PaneToolbar.visible {
     height: auto;
     max-height: 3;
     background: $accent;
-    color: $text;
+    color: $background;
     text-style: italic;
     padding: 0 1;
 }
