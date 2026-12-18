@@ -15,13 +15,16 @@ Screen {
 #nav-tabs Tab {
     padding: 0 2;
     background: $boost;
-    border: none;
+    /* Reserve the underline cell on every tab so activating one never
+       shifts the layout; the active tab just paints it in the accent. */
+    border-bottom: solid transparent;
 }
 
 #nav-tabs Tab.-active {
     background: $surface;
     color: $accent;
     text-style: bold;
+    border-bottom: solid $accent;
 }
 
 ContentSwitcher {
