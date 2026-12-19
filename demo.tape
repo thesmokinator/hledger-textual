@@ -8,9 +8,9 @@ Output demo.gif
 
 Set Shell zsh
 Set Theme "Catppuccin Mocha"
-Set FontSize 14
-Set Width 1400
-Set Height 800
+Set FontSize 16
+Set Width 1200
+Set Height 700
 Set Padding 10
 
 # Isolated HOME with demo prices, so the investments table shows market values

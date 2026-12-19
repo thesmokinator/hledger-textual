@@ -21,6 +21,15 @@ Built with [Textual](https://textual.textualize.io) and Python.
 - **Keyboard first.** Quick navigation, search, drill-downs, and a command palette — the mouse is optional.
 - **Yours to configure.** Themes, tab order, default currency, saved filters, and custom reports.
 
+## Screenshots
+
+| | |
+|:---:|:---:|
+| ![Summary](https://raw.githubusercontent.com/thesmokinator/hledger-textual/main/screenshots/summary.png) | ![Accounts](https://raw.githubusercontent.com/thesmokinator/hledger-textual/main/screenshots/accounts.png) |
+| ![Transactions](https://raw.githubusercontent.com/thesmokinator/hledger-textual/main/screenshots/transactions.png) | ![Budget](https://raw.githubusercontent.com/thesmokinator/hledger-textual/main/screenshots/budget.png) |
+| ![Budget overview](https://raw.githubusercontent.com/thesmokinator/hledger-textual/main/screenshots/budget-overview.png) | ![Recurring](https://raw.githubusercontent.com/thesmokinator/hledger-textual/main/screenshots/recurring.png) |
+| ![Reports](https://raw.githubusercontent.com/thesmokinator/hledger-textual/main/screenshots/reports.png) | ![Reports chart](https://raw.githubusercontent.com/thesmokinator/hledger-textual/main/screenshots/reports-chart.png) |
+
 ## Features
 
 - 📊 **Reports** — monthly, quarterly and yearly income statements, balance sheets, cash flow, charts, and saved custom reports
