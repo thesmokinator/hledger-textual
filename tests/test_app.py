@@ -84,7 +84,25 @@ class TestAppStartup:
             table = app.screen.query_one("#transactions-table")
             assert table.row_count == 3
 
+    async def test_navigation_tab_labels_keep_a_content_line(self, app: HledgerTuiApp):
+        """Every navigation tab keeps a one-line content box, so its label paints.
+
+        Regression guard for #320/#326: adding a border to ``Tab`` (fixed
+        ``height: 1``) collapsed the content box to height 0 and hid the labels.
+        """
+        from textual.widgets import Tab, Tabs
+
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            tabs = app.screen.query_one("#nav-tabs", Tabs)
+            tab_widgets = list(tabs.query(Tab))
+            assert tab_widgets
+            for tab in tab_widgets:
+                assert tab.size.height >= 1, f"tab {tab.label!r} has no content line"
+                assert str(tab.label).strip()
+
     async def test_quit_key(self, app: HledgerTuiApp):
+        """Quitting with 'q' closes the app."""
         async with app.run_test() as pilot:
             await pilot.pause()
             await pilot.press("q")

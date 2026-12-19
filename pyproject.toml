@@ -24,7 +24,9 @@ Repository = "https://github.com/thesmokinator/hledger-textual"
 hledger-textual = "hledger_textual.__main__:main"
 
 [build-system]
-requires = ["uv_build>=0.10.5,<0.11.0"]
+# 0.14.0+ writes POSIX/PAX tar headers for the sdist; older release lines
+# (0.10.x) write GNU headers, which PyPI no longer accepts as of 2026.
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [dependency-groups]

@@ -12,19 +12,19 @@ Screen {
     margin: 1 0 0 0;
 }
 
+/* Tab keeps its default one-line height: adding a border here collapses the
+   content box to zero and hides the labels. The active indicator comes from
+   the Tabs underline bar plus the accent label below. */
 #nav-tabs Tab {
     padding: 0 2;
-    background: $boost;
-    /* Reserve the underline cell on every tab so activating one never
-       shifts the layout; the active tab just paints it in the accent. */
-    border-bottom: solid transparent;
+    background: $panel;
+    color: $text-muted;
 }
 
 #nav-tabs Tab.-active {
     background: $surface;
     color: $accent;
     text-style: bold;
-    border-bottom: solid $accent;
 }
 
 ContentSwitcher {
