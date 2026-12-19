@@ -57,8 +57,8 @@ class BudgetFormScreen(
         """Create the modal form layout."""
         title = "Edit Budget Rule" if self.is_edit else "New Budget Rule"
 
-        with Vertical(id="budget-form-dialog"):
-            yield Static(title, id="budget-form-title")
+        with Vertical(id="budget-form-dialog", classes="dialog"):
+            yield Static(title, id="budget-form-title", classes="dialog-title")
 
             default_commodity = load_default_commodity()
             with Vertical(classes="form-field-group"):

@@ -119,8 +119,8 @@ class HelpScreen(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         """Create the tabbed help dialog."""
-        with Vertical(id="help-dialog"):
-            yield Static("Help", id="help-title")
+        with Vertical(id="help-dialog", classes="dialog"):
+            yield Static("Help", id="help-title", classes="dialog-title")
             with TabbedContent(id="help-tabs"):
                 with TabPane("Shortcuts", id="help-tab-shortcuts"):
                     with VerticalScroll(id="help-shortcuts-scroll"):

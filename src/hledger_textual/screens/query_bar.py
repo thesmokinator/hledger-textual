@@ -42,8 +42,8 @@ class QueryBarModal(ModalScreen[str | None]):
 
     def compose(self) -> ComposeResult:
         """Render the query bar dialog."""
-        with Vertical(id="query-bar-dialog"):
-            yield Static("Global Query", id="query-bar-title")
+        with Vertical(id="query-bar-dialog", classes="dialog"):
+            yield Static("Global Query", id="query-bar-title", classes="dialog-title")
             yield Input(
                 value=self._current_query,
                 placeholder="hledger query, e.g. tag:reimbursable not:cleared",

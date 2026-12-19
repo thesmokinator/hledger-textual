@@ -101,8 +101,8 @@ class AboutModal(ModalScreen[None]):
             _row("hledger", loading),
             _row("pricehist", loading),
         ])
-        with VerticalScroll(id="about-dialog"):
-            yield Static("hledger-textual", id="about-title")
+        with VerticalScroll(id="about-dialog", classes="dialog"):
+            yield Static("hledger-textual", id="about-title", classes="dialog-title")
             yield Static("", id="about-app")
             yield Static(journal_placeholder, id="about-journal")
             yield Static(tools_placeholder, id="about-tools")

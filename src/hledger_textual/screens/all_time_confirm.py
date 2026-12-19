@@ -35,7 +35,7 @@ class AllTimeModal(ModalScreen[str | None]):
 
     def compose(self) -> ComposeResult:
         """Render the warning dialog."""
-        with Vertical(id="all-time-dialog"):
+        with Vertical(id="all-time-dialog", classes="dialog"):
             yield Static(
                 f"All time covers {self._count} transactions",
                 id="all-time-title",

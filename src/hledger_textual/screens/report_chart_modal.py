@@ -33,8 +33,8 @@ class ReportChartModal(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         """Create the dialog layout."""
-        with Vertical(id="report-chart-dialog"):
-            yield Label(self._title, id="report-chart-modal-title")
+        with Vertical(id="report-chart-dialog", classes="dialog"):
+            yield Label(self._title, id="report-chart-modal-title", classes="dialog-title")
             yield ReportChart(id="report-chart-modal-plot")
 
     def on_mount(self) -> None:

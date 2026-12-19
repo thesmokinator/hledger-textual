@@ -24,8 +24,8 @@ class CsvFileSelectModal(ModalScreen[Path | None]):
     def compose(self) -> ComposeResult:
         """Create the modal layout."""
         default_dir = str(Path.home() / "Downloads") + "/"
-        with Vertical(id="csv-file-select-dialog"):
-            yield Label("Select CSV File", id="csv-file-select-title")
+        with Vertical(id="csv-file-select-dialog", classes="dialog"):
+            yield Label("Select CSV File", id="csv-file-select-title", classes="dialog-title")
             yield Label("File path:", id="csv-file-select-label")
             yield Input(
                 value=default_dir,

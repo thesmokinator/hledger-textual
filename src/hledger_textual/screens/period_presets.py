@@ -41,8 +41,8 @@ class PeriodPresetsModal(ModalScreen[object | None]):
 
     def compose(self) -> ComposeResult:
         """Render the presets dialog."""
-        with Vertical(id="period-presets-dialog"):
-            yield Static("Period presets", id="period-presets-title")
+        with Vertical(id="period-presets-dialog", classes="dialog"):
+            yield Static("Period presets", id="period-presets-title", classes="dialog-title")
             yield ClickSelectDataTable(id="period-presets-table", show_cursor=True)
             yield Static(
                 "Enter: apply  ·  d: delete view  ·  r: rename view"

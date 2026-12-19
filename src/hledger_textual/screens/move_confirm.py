@@ -49,8 +49,8 @@ class MoveConfirmModal(ModalScreen[str | None]):
         status = f" {txn.status.symbol}" if txn.status.symbol else ""
         summary = f"{txn.date}{status} {txn.description}"
 
-        with Vertical(id="move-dialog"):
-            yield Label("Move Transaction", id="move-title")
+        with Vertical(id="move-dialog", classes="dialog"):
+            yield Label("Move Transaction", id="move-title", classes="dialog-title")
             yield Static(summary, id="move-summary")
             with Horizontal(id="move-date-row"):
                 yield Static(

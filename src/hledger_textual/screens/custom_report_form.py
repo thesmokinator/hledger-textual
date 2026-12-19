@@ -40,8 +40,8 @@ class CustomReportFormScreen(DirtyGuardMixin, FormScreenBase[CustomReport | None
         """Create the modal form layout."""
         title = "Edit Custom Report" if self.is_edit else "New Custom Report"
 
-        with Vertical(id="custom-report-form-dialog"):
-            yield Static(title, id="custom-report-form-title")
+        with Vertical(id="custom-report-form-dialog", classes="dialog"):
+            yield Static(title, id="custom-report-form-title", classes="dialog-title")
 
             yield FormField(
                 "Name:",
