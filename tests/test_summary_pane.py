@@ -18,6 +18,7 @@ from hledger_textual.widgets.formatting import (
 from hledger_textual.widgets.summary_pane import (
     SummaryPane,
     _conversion_note,
+    _pct_cell,
     _portfolio_rows,
     _progress_bar,
     _share_cell,
@@ -256,6 +257,19 @@ class TestShareHelpers:
     def test_share_cell_with_share(self):
         """Known shares render a bar plus a rounded percentage."""
         assert _share_cell(50.0, width=4) == "██░░ 50%"
+
+    def test_pct_cell_uses_one_decimal(self):
+        """Liabilities shares keep one decimal instead of rounding to 0%."""
+        assert _pct_cell(75.41) == "75.4%"
+        assert _pct_cell(0.39) == "0.4%"
+
+    def test_pct_cell_marks_tiny_shares(self):
+        """A non-zero share below 0.1% is shown as <0.1%."""
+        assert _pct_cell(0.04) == "<0.1%"
+
+    def test_pct_cell_without_share(self):
+        """Unknown shares render as an em dash."""
+        assert _pct_cell(None) == "\u2014"
 
     def test_note_for_unconverted_commodity(self):
         """The note names the commodities excluded from percentages."""
@@ -1194,8 +1208,11 @@ class TestSummaryPaneMulticurrencyBreakdowns:
                 pilot, lambda: _table_row_count(app, "#summary-liabilities-table") >= 1
             )
             assert _table_rows(app, "#summary-liabilities-table") == [
-                ("liabilities:credit-card", "€150.00", "████████████ 100%")
+                ("liabilities:credit-card", "€150.00", "100.0%")
             ]
+            table = app.query_one("#summary-liabilities-table", DataTable)
+            columns = list(table.columns.values())
+            assert str(columns[2].label) == "Share of liabilities"
 
     async def test_unconverted_commodity_shows_dash_and_note(
         self, tmp_path: Path, monkeypatch
@@ -1296,8 +1313,11 @@ class TestSummaryPaneCardTotals:
         app = _SummaryApp(journal)
         async with app.run_test() as pilot:
             await wait_until(pilot, lambda: _cards_applied(app))
-            assert app.query_one(".income-value", Digits).value == "€1,000.00"
-            assert app.query_one(".net-value", Digits).value == "€1,000.00"
+            assert app.query_one(".income-value", Digits).value == "1,000.00"
+            assert app.query_one(".net-value", Digits).value == "1,000.00"
+            assert "€" in str(
+                app.query_one(".income-title", Static).content
+            )
             marquee = app.query_one(".income-multicurrency", CurrencyMarquee)
             assert marquee.display is True
             assert "BTC" in marquee._text

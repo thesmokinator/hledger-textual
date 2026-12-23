@@ -96,6 +96,32 @@ class TestPeriodSummaryCardsUpdate:
             assert net.has_class("net-positive")
             assert not net.has_class("net-negative")
 
+    async def test_currency_is_shown_in_title_not_in_digits(self):
+        """Digits holds only the number; the currency is rendered in the card title."""
+        app = _CardsApp()
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            cards = app.query_one(PeriodSummaryCards)
+            summary = PeriodSummary(
+                income=Decimal("249.61"),
+                expenses=Decimal("748.67"),
+                commodity="EUR",
+            )
+            cards.update_summary(summary)
+            await pilot.pause()
+
+            income = cards.query_one(".income-value", Digits)
+            assert income.value == "249.61"
+            assert "EUR" not in income.value
+            for selector, label in (
+                (".income-title", "Income"),
+                (".expenses-title", "Expenses"),
+                (".net-title", "Net"),
+            ):
+                title = cards.query_one(selector, Static)
+                assert label in title.content
+                assert "EUR" in title.content
+
     async def test_update_summary_negative_net(self):
         """Negative net shows negative marker and net-negative class."""
         app = _CardsApp()

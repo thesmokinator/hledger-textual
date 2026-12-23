@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 from textual.coordinate import Coordinate
-from textual.widgets import DataTable
+from textual.widgets import DataTable, Static
 
 from hledger_textual.models import ReportData, ReportRow
 from hledger_textual.widgets.reports_pane import (
@@ -294,11 +294,13 @@ async def test_s7_summary_net_converted_to_default_commodity(
 
         cards = app.screen.query_one("#summary-cards", PeriodSummaryCards)
         net_text = cards.query_one(".net-value").value
+        net_title = str(cards.query_one(".net-title", Static).content)
         marquee = cards.query_one(".summary-multicurrency")
         marquee_text = marquee._text
         marquee_display = marquee.display
 
-    assert "€" in net_text, f"Net card not €-converted: {net_text!r}"
+    assert "€" in net_title, f"Net card not €-converted: {net_title!r}"
+    assert "€" not in net_text
     assert "£" not in net_text and "$" not in net_text, (
         f"Net card shows unconverted currency: {net_text!r}"
     )
