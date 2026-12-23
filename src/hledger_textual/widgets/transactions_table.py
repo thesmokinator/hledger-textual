@@ -7,11 +7,11 @@ from pathlib import Path
 
 from textual import on, work
 from textual.app import ComposeResult
-from textual.containers import Horizontal, Vertical
+from textual.containers import Vertical
 from textual.message import Message
 from textual.widget import Widget
 from rich.text import Text
-from textual.widgets import DataTable, Input, Static
+from textual.widgets import DataTable, Input
 
 from hledger_textual.cache import HledgerCache
 from hledger_textual.config import load_all_time_threshold
@@ -36,6 +36,7 @@ from hledger_textual.widgets.empty_state import EmptyState
 from hledger_textual.widgets.formatting import fmt_amount_str
 from hledger_textual.widgets.loading import hide_loading_overlay
 from hledger_textual.widgets.pane_toolbar import PaneToolbar
+from hledger_textual.widgets.period_nav import PeriodNav
 
 
 class TransactionsTable(Widget):
@@ -53,6 +54,10 @@ class TransactionsTable(Widget):
             this to pin the widget to a specific account, e.g.
             ``'acct:^assets:bank$'``.
     """
+
+    #: Park keyboard focus here while the table is hidden on an empty month,
+    #: so the arrow bindings on the parent pane keep working.
+    can_focus = True
 
     class MonthChanged(Message):
         """Posted when the displayed month changes (prev/next/reset)."""
@@ -142,7 +147,7 @@ class TransactionsTable(Widget):
 
     def _update_period_label(self) -> None:
         """Refresh the period label widget."""
-        self.query_one("#txn-period-label", Static).update(self._period_label())
+        self.query_one(PeriodNav).update_label(self._period_label())
 
     def _navigate(self, selection: PeriodSelection) -> None:
         """Apply a new period selection and refresh the display.
@@ -195,14 +200,7 @@ class TransactionsTable(Widget):
         """Create the month nav, search bar, and table layout."""
         with PaneToolbar():
             if not self._fixed_query:
-                with Horizontal(id="txn-period-nav", classes="period-nav"):
-                    yield Static(
-                        "\u25c4 Prev", id="txn-btn-prev-month", classes="period-btn"
-                    )
-                    yield Static(self._period_label(), id="txn-period-label")
-                    yield Static(
-                        "Next \u25ba", id="txn-btn-next-month", classes="period-btn"
-                    )
+                yield PeriodNav(self._period_label(), id="txn-period-nav")
             with Vertical(classes="filter-bar"):
                 yield Input(
                     placeholder=(
@@ -698,8 +696,17 @@ class TransactionsTable(Widget):
         visual divider row labelled "Scheduled".
         """
         table = self.query_one(DataTable)
+        had_table_focus = table.has_focus or self.has_focus
         table.clear()
-        set_empty_state_visible(self, "transactions-empty-state", "transactions-table", not self._all_transactions)
+        empty = not self._all_transactions
+        set_empty_state_visible(self, "transactions-empty-state", "transactions-table", empty)
+        # Hiding the focused table would drop focus to the screen and disable
+        # the parent pane's month-navigation bindings. Park focus on this
+        # focusable widget instead, and restore it when data comes back.
+        if empty and had_table_focus:
+            self.focus()
+        elif not empty and self.has_focus:
+            table.focus()
 
         today = date.today()
         today_iso = today.isoformat()
@@ -759,10 +766,12 @@ class TransactionsTable(Widget):
         self._search_query = expand_search_query(event.value)
         self._load_transactions()  # search mode scopes the whole journal
 
-    def on_click(self, event) -> None:
-        """Handle clicks on the month navigation arrows."""
-        widget_id = getattr(event.widget, "id", None)
-        if widget_id == "txn-btn-prev-month":
-            self.prev_month()
-        elif widget_id == "txn-btn-next-month":
-            self.next_month()
+    @on(PeriodNav.PrevMonth)
+    def _on_period_nav_prev(self) -> None:
+        """Step back when the previous arrow is clicked."""
+        self.prev_month()
+
+    @on(PeriodNav.NextMonth)
+    def _on_period_nav_next(self) -> None:
+        """Step forward when the next arrow is clicked."""
+        self.next_month()
