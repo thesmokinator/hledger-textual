@@ -41,15 +41,19 @@ class PeriodSummaryCards(Widget):
             classes += " compact-cards"
         with Horizontal(classes=classes):
             with Vertical(classes="summary-card"):
-                yield Static("Income", classes="summary-card-title")
+                yield Static(
+                    "Income", classes="summary-card-title income-title"
+                )
                 yield Digits("--", classes="summary-card-value income-value")
                 yield CurrencyMarquee("", classes="income-multicurrency")
             with Vertical(classes="summary-card"):
-                yield Static("Expenses", classes="summary-card-title")
+                yield Static(
+                    "Expenses", classes="summary-card-title expenses-title"
+                )
                 yield Digits("--", classes="summary-card-value expenses-value")
                 yield CurrencyMarquee("", classes="expenses-multicurrency")
             with Vertical(classes="summary-card"):
-                yield Static("Net", classes="summary-card-title")
+                yield Static("Net", classes="summary-card-title net-title")
                 yield Digits("--", classes="summary-card-value net-value")
                 yield Static("", classes="net-note")
                 yield Static("", classes="saving-rate")
@@ -79,21 +83,24 @@ class PeriodSummaryCards(Widget):
         if summary is not None:
             com = summary.commodity
             net = summary.net
+            self._set_titles(com)
 
+            # Digits only renders numeric glyphs correctly: keep the commodity
+            # out of its value and show it in the card title instead.
             self.query_one(".income-value", Digits).update(
-                fmt_amount(summary.income, com)
+                fmt_amount(summary.income, "")
             )
             self.query_one(".expenses-value", Digits).update(
-                fmt_amount(summary.expenses, com)
+                fmt_amount(summary.expenses, "")
             )
 
             net_widget = self.query_one(".net-value", Digits)
             if net >= 0:
-                net_widget.update(fmt_amount(net, com))
+                net_widget.update(fmt_amount(net, ""))
                 net_widget.remove_class("net-negative")
                 net_widget.add_class("net-positive")
             else:
-                net_widget.update(fmt_amount(net, com))
+                net_widget.update(fmt_amount(net, ""))
                 net_widget.remove_class("net-positive")
                 net_widget.add_class("net-negative")
 
@@ -131,6 +138,7 @@ class PeriodSummaryCards(Widget):
             self._update_marquee(".income-multicurrency", income_items)
             self._update_marquee(".expenses-multicurrency", expense_items)
         else:
+            self._set_titles("")
             for cls in (".income-value", ".expenses-value", ".net-value"):
                 self.query_one(cls, Digits).update("--")
             self.query_one(".net-note", Static).update("")
@@ -142,6 +150,21 @@ class PeriodSummaryCards(Widget):
                 ".net-multicurrency",
             ):
                 self._update_marquee(cls, [])
+
+    def _set_titles(self, commodity: str) -> None:
+        """Show the commodity next to each card title.
+
+        Args:
+            commodity: Commodity symbol or code, or an empty string to reset
+                the plain titles.
+        """
+        suffix = f" ({commodity})" if commodity else ""
+        for selector, label in (
+            (".income-title", "Income"),
+            (".expenses-title", "Expenses"),
+            (".net-title", "Net"),
+        ):
+            self.query_one(selector, Static).update(f"{label}{suffix}")
 
     def _update_marquee(
         self, selector: str, items: list[tuple[str, Decimal]]

@@ -89,7 +89,7 @@ class TestTodayMonth:
             txn_table.today_month()
             await pilot.pause(delay=1.0)
 
-            label = txn_app.screen.query_one("#txn-period-label", Static)
+            label = txn_table.query_one(".period-label", Static)
             expected = date.today().replace(day=1).strftime("%B %Y")
             assert str(label.content) == expected
 
@@ -182,6 +182,34 @@ class TestTransactionsPaneMonthNav:
             await pilot.press("right")
             await pilot.pause(delay=0.3)
             assert table.current_month > initial
+
+    async def test_navigation_keeps_working_after_empty_month(
+        self, app3: HledgerTuiApp
+    ) -> None:
+        """Arrow keys still work after landing on a month with no transactions."""
+        from hledger_textual.period import shift_months
+
+        async with app3.run_test(size=(120, 60)) as pilot:
+            await pilot.pause()
+            await pilot.press("3")
+            await pilot.pause(delay=0.5)
+            initial = app3.period_selection
+
+            await pilot.press("left")
+            await pilot.pause(delay=0.5)
+            assert app3.period_selection == shift_months(initial, -1)
+            assert app3.focused is not None
+            await pilot.press("right")
+            await pilot.pause(delay=0.5)
+            assert app3.period_selection == initial
+
+            await pilot.press("right")
+            await pilot.pause(delay=0.5)
+            assert app3.period_selection == shift_months(initial, 1)
+            assert app3.focused is not None
+            await pilot.press("left")
+            await pilot.pause(delay=0.5)
+            assert app3.period_selection == initial
 
 
 class TestTransactionsPaneClone:

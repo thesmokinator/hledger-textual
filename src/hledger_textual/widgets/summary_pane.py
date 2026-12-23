@@ -130,6 +130,19 @@ def _share_cell(pct: float | None, width: int = 12) -> str:
     return f"{_progress_bar(pct, width=width)} {pct:.0f}%"
 
 
+def _pct_cell(pct: float | None) -> str:
+    """Render a plain percentage with one decimal, or an em dash if unknown.
+
+    Non-zero shares below 0.1% are shown as ``<0.1%`` instead of rounding to
+    ``0%``, which would look like a zero amount.
+    """
+    if pct is None:
+        return "\u2014"
+    if 0 < pct < 0.1:
+        return "<0.1%"
+    return f"{pct:.1f}%"
+
+
 def _load_result(value, default):
     """Return *value* unless the concurrent load raised, then *default*."""
     return default if isinstance(value, Exception) else value
@@ -412,7 +425,9 @@ class SummaryPane(DataTablePaneMixin, Widget):
         liabilities_table.cursor_type = "none"
         liabilities_table.add_column("Account", width=20)
         liabilities_table.add_column("Amount", width=self._BREAKDOWN_FIXED[1])
-        liabilities_table.add_column("% of total", width=self._BREAKDOWN_FIXED[2])
+        liabilities_table.add_column(
+            "Share of liabilities", width=self._BREAKDOWN_FIXED[2]
+        )
 
         income_table = self.query_one("#summary-income-table", DataTable)
         income_table.cursor_type = "none"
@@ -780,7 +795,7 @@ class SummaryPane(DataTablePaneMixin, Widget):
                     ltable.add_row(
                         Text(account),
                         fmt_amount(qty, com),
-                        _share_cell(share),
+                        _pct_cell(share),
                     )
                 self._set_note(
                     "#summary-liabilities-note",

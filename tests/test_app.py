@@ -101,6 +101,18 @@ class TestAppStartup:
                 assert tab.size.height >= 1, f"tab {tab.label!r} has no content line"
                 assert str(tab.label).strip()
 
+    async def test_navigation_tabs_fill_the_full_width(self, app: HledgerTuiApp):
+        """The navigation tabs share the whole bar width evenly."""
+        from textual.widgets import Tab, Tabs
+
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause()
+            tabs = app.screen.query_one("#nav-tabs", Tabs)
+            tab_widgets = list(tabs.query(Tab))
+            widths = {tab.region.width for tab in tab_widgets}
+            assert len(widths) == 1, f"tabs have unequal widths: {widths}"
+            assert sum(tab.region.width for tab in tab_widgets) == tabs.region.width
+
     async def test_quit_key(self, app: HledgerTuiApp):
         """Quitting with 'q' closes the app."""
         async with app.run_test() as pilot:

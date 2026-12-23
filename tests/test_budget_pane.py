@@ -109,6 +109,8 @@ class TestBudgetOverviewButton:
             await pilot.pause(delay=0.5)
             button = budget_app.screen.query_one("#btn-budget-overview", Button)
             assert button.display is True
+            assert button.size.height >= 1, "Overview label must have a content line"
+            assert str(button.label) == "Overview"
             button.press()
             await pilot.pause(delay=0.5)
             assert isinstance(budget_app.screen, BudgetOverviewScreen)
@@ -400,7 +402,11 @@ class TestBudgetTodayMonth:
             await pilot.press("t")
             await pilot.pause(delay=1.0)
 
-            label = budget_app.screen.query_one("#period-label", Static)
+            from hledger_textual.widgets.budget_pane import BudgetPane
+
+            label = budget_app.query_one(BudgetPane).query_one(
+                ".period-label", Static
+            )
             expected = date.today().replace(day=1).strftime("%B %Y")
             assert str(label.content) == expected
 

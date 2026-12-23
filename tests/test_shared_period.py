@@ -176,6 +176,46 @@ class TestSharedPeriodIntegration:
             budget = fresh_app.query_one(BudgetPane)
             assert budget._current_month == expected.begin
 
+    async def test_budget_arrow_click_updates_the_app_period(
+        self, fresh_app: HledgerTuiApp
+    ):
+        """Clicking the Budget Next/Prev arrows steps the shared period."""
+        from hledger_textual.widgets.budget_pane import BudgetPane
+        from hledger_textual.widgets.period_nav import PeriodNav
+
+        async with fresh_app.run_test() as pilot:
+            await pilot.pause()
+            fresh_app._activate_section("budget")
+            await pilot.pause(delay=0.5)
+            initial = fresh_app.period_selection
+            nav = fresh_app.query_one(BudgetPane).query_one(PeriodNav)
+            await pilot.click(nav.query_one(".next-month"))
+            await pilot.pause(delay=0.5)
+            assert fresh_app.period_selection == shift_months(initial, 1)
+            await pilot.click(nav.query_one(".prev-month"))
+            await pilot.pause(delay=0.5)
+            assert fresh_app.period_selection == initial
+
+    async def test_transactions_arrow_click_updates_the_app_period(
+        self, fresh_app: HledgerTuiApp
+    ):
+        """Clicking the Transactions Next/Prev arrows steps the shared period."""
+        from hledger_textual.widgets.period_nav import PeriodNav
+        from hledger_textual.widgets.transactions_table import TransactionsTable
+
+        async with fresh_app.run_test() as pilot:
+            await pilot.pause()
+            fresh_app._activate_section("transactions")
+            await pilot.pause(delay=0.5)
+            initial = fresh_app.period_selection
+            nav = fresh_app.query_one(TransactionsTable).query_one(PeriodNav)
+            await pilot.click(nav.query_one(".next-month"))
+            await pilot.pause(delay=0.5)
+            assert fresh_app.period_selection == shift_months(initial, 1)
+            await pilot.click(nav.query_one(".prev-month"))
+            await pilot.pause(delay=0.5)
+            assert fresh_app.period_selection == initial
+
     async def test_transactions_navigation_updates_the_app_period(
         self, fresh_app: HledgerTuiApp
     ):

@@ -12,7 +12,7 @@ from textual.binding import Binding
 from textual.containers import Horizontal
 from textual.widget import Widget
 from rich.text import Text
-from textual.widgets import Button, DataTable, Input, Static
+from textual.widgets import Button, DataTable, Input
 
 from hledger_textual.period import current_month_selection, shift_months
 from hledger_textual.budget import (
@@ -40,6 +40,7 @@ from hledger_textual.widgets.pane_mixin import (
     set_period,
 )
 from hledger_textual.widgets.pane_toolbar import PaneToolbar
+from hledger_textual.widgets.period_nav import PeriodNav
 
 
 class BudgetPane(DataTablePaneMixin, Widget):
@@ -85,10 +86,7 @@ class BudgetPane(DataTablePaneMixin, Widget):
     def compose(self) -> ComposeResult:
         """Create the pane layout."""
         with PaneToolbar():
-            with Horizontal(id="period-nav", classes="period-nav"):
-                yield Static("\u25c4 Prev", id="btn-prev-month", classes="period-btn")
-                yield Static(self._period_label(), id="period-label")
-                yield Static("Next \u25ba", id="btn-next-month", classes="period-btn")
+            yield PeriodNav(self._period_label(), id="period-nav")
 
             yield Button("Overview", id="btn-budget-overview", variant="default")
 
@@ -184,7 +182,7 @@ class BudgetPane(DataTablePaneMixin, Widget):
         table = self.query_one("#budget-table", DataTable)
         table.clear()
 
-        self.query_one("#period-label", Static).update(self._period_label())
+        self.query_one(PeriodNav).update_label(self._period_label())
 
         if not self._rules:
             set_empty_state_visible(self, "budget-empty-state", "budget-table", True)
@@ -436,6 +434,16 @@ class BudgetPane(DataTablePaneMixin, Widget):
         self.app.push_screen(BudgetOverviewScreen(self.journal_file, self._rules))
 
     # --- Event handlers ---
+
+    @on(PeriodNav.PrevMonth)
+    def _on_period_nav_prev(self) -> None:
+        """Step back when the previous arrow is clicked."""
+        self.action_prev_month()
+
+    @on(PeriodNav.NextMonth)
+    def _on_period_nav_next(self) -> None:
+        """Step forward when the next arrow is clicked."""
+        self.action_next_month()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         """Handle toolbar button presses."""
